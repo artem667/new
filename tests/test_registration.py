@@ -35,12 +35,23 @@ def test_add_new_user(setup_database, connection):
     cursor.execute("SELECT * FROM users WHERE username='testuser';")
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
+def test_add_existing_user(setup_database, connection):
+    """Тест добавления пользователя с существующим логином."""
+    assert add_user('yuzzi','lapshin','12345') == False
+def test_authenticate_user_success(setup_database):
+    """Тест успешной аутентификации пользователя."""
+    assert authenticate_user('yuzzi','123') == True
 
-# Возможные варианты тестов:
-"""
-Тест добавления пользователя с существующим логином.
-Тест успешной аутентификации пользователя.
-Тест аутентификации несуществующего пользователя.
-Тест аутентификации пользователя с неправильным паролем.
-Тест отображения списка пользователей.
-"""
+def test_authenticate_user_failure(setup_database):
+    """Тест неуспешной аутентификации пользователя."""
+    assert authenticate_user('notr_user','wrongpassword') == False
+
+def test_wrong_password(setup_database):
+    assert authenticate_user('yuzzi','wrongpassword') == False
+
+def test_display_users(setup_database):
+    add_user('displayuser', 'mail','12345')
+    user = ('displayuser', 'mail')
+    assert user in display_users()
+
+
